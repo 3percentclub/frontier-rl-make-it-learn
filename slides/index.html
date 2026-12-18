@@ -106,6 +106,7 @@
       <li><strong>Environment night:</strong> your agent's job as tasks + a way to run them + a checker.</li>
       <li><strong>Tonight:</strong> if you can score it, you can train toward it.</li>
     </ul>
+    <div class="card hot"><span class="tag">By 9 PM you can</span><p>Explain how GRPO picks which tries to reward.<br>Write a reward a model can&rsquo;t easily fool.<br>Run a small RL job and check whether it really learned.</p></div>
   </section>
 
   <section class="slide" aria-label="Slide 3">
@@ -174,6 +175,7 @@
     <ul>
       <li><strong>Positive advantage:</strong> make this try more likely next time.</li>
       <li><strong>Negative advantage:</strong> make it less likely.</li>
+      <li><strong>Why divide by spread?</strong> So a task with scores of 0 or 10 counts as much as one with 0 or 1. Some newer variants (Dr. GRPO) skip this step.</li>
       <li><strong>Everyone scored the same?</strong> Advantage is zero and nothing is learned. Tasks must be neither too easy nor too hard.</li>
       <li><strong>The &ldquo;KL leash&rdquo;</strong> keeps the model close to where it started. It&rsquo;s optional, and TRL turns it off by default.</li>
     </ul>
@@ -187,7 +189,8 @@
       <div class="card"><span class="tag">Judge</span><p>Another model scores it. Flexible, but easier to fool.</p></div>
     </div>
 <pre><span class="k">def</span> format_reward(completions, **kwargs):
-    <span class="c"># +1 if the answer is inside &lt;answer&gt;&lt;/answer&gt; tags</span>
+    <span class="c"># +1 if the reply has &lt;answer&gt;&lt;/answer&gt; tags</span>
+    <span class="c"># extract() reads the reply text (see examples/rewards.py)</span>
     <span class="k">return</span> [1.0 <span class="k">if</span> extract(c) <span class="k">else</span> 0.0 <span class="k">for</span> c <span class="k">in</span> completions]
 
 <span class="k">def</span> correctness_reward(completions, answer, **kwargs):
@@ -198,19 +201,19 @@
   <section class="slide" aria-label="Slide 9">
     <p class="kicker">Live demo</p>
     <h2>A small model learns grade-school math.</h2>
-<pre><span class="k">from</span> trl <span class="k">import</span> GRPOConfig, GRPOTrainer
+<pre><span class="k">from</span> peft <span class="k">import</span> LoraConfig
+<span class="k">from</span> trl <span class="k">import</span> GRPOConfig, GRPOTrainer
 
 trainer = GRPOTrainer(
-    model=<span class="k">"Qwen/Qwen2.5-0.5B-Instruct"</span>,   <span class="c"># small enough for one GPU</span>
+    model=<span class="k">"Qwen/Qwen3-0.6B"</span>,
     reward_funcs=[format_reward, correctness_reward],
-    args=GRPOConfig(output_dir=<span class="k">"make-it-learn"</span>),
-    train_dataset=dataset,                 <span class="c"># columns: prompt, answer</span>
+    train_dataset=dataset,  <span class="c"># columns: prompt, answer</span>
+    peft_config=LoraConfig(r=16, task_type=<span class="k">"CAUSAL_LM"</span>),
+    args=GRPOConfig(output_dir=<span class="k">"make-it-learn"</span>, num_generations=4,
+                    max_completion_length=256, fp16=True),  <span class="c"># free T4</span>
 )
 trainer.train()</pre>
-    <ul>
-      <li>Before: 5 questions. Watch the reward curve climb. After: the same 5 questions.</li>
-      <li>One honest failure: something it still gets wrong, or a weird new habit.</li>
-    </ul>
+    <p class="muted">One-turn tasks tonight so it trains fast. Agents use the same reward math, with tool calls in step 2.</p>
   </section>
 
   <section class="slide" aria-label="Slide 10">
@@ -228,7 +231,7 @@ trainer.train()</pre>
     <h2>Pick your level.</h2>
     <div class="cols grow">
       <div class="card"><span class="tag">Level A &middot; everyone</span><h3>Run it</h3><p>Run the demo end to end. Save the reward curve and 3 before/after examples.</p></div>
-      <div class="card hot"><span class="tag">Level B &middot; most teams</span><h3>Your environment</h3><p>Use your environment&rsquo;s checker as the reward. Keep 20% of tasks hidden.</p></div>
+      <div class="card hot"><span class="tag">Level B &middot; most teams</span><h3>Your environment</h3><p>Turn your environment&rsquo;s checker into a one-turn reward. Keep 20% of tasks hidden.</p></div>
       <div class="card"><span class="tag">Level C &middot; stretch</span><h3>Small vs. big</h3><p>Base small vs. trained small vs. bigger untrained. Can small + RL win on your task?</p></div>
     </div>
   </section>
@@ -240,6 +243,7 @@ trainer.train()</pre>
       <li><strong>Do:</strong> run your trained model on your hidden tasks.</li>
       <li><strong>Check:</strong> find one real improvement and one case of pleasing the checker.</li>
       <li><strong>Reflect:</strong> 3 sentences on what improved, what didn&rsquo;t, and what looked like cheating.</li>
+      <li><strong>Run crashed?</strong> Use the class&rsquo;s saved model and do the same check. A failed run is still a result.</li>
     </ul>
     <div class="grow"></div>
     <p class="muted"><strong>Go deeper:</strong> TRL GRPO Trainer docs &middot; DeepSeekMath (GRPO section) &middot; NeMo Gym &middot; NeMo RL &middot; Prime Intellect verifiers &middot; GLM-4.5, section 3.3</p>

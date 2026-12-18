@@ -30,7 +30,7 @@ python examples/rewards.py
 ## How the night runs (2.5 hours)
 
 - **Lecture, 25 min:** the slides
-- **Live demo, 15 min:** GRPO on a small instruct model (Qwen2.5-0.5B-Instruct) for grade-school math with TRL's `GRPOTrainer`
+- **Live demo, 15 min:** GRPO on a small model (Qwen3-0.6B with LoRA, sized for a free Colab T4) for grade-school math with TRL's `GRPOTrainer`
 - **Build, 75 min:** Level A runs the demo, Level B trains against their own environment's checker, Level C compares small + RL against a bigger untrained model
 - **Show and tell, 20 min:** reward curve, one before/after, one weird thing
 - **Homework:** test on hidden tasks. Did it really learn, or did it learn to please the checker?
@@ -46,19 +46,26 @@ python examples/rewards.py
 ## Training sketch
 
 ```python
+from peft import LoraConfig
 from trl import GRPOConfig, GRPOTrainer
 from examples.rewards import format_reward, correctness_reward
 
 trainer = GRPOTrainer(
-    model="Qwen/Qwen2.5-0.5B-Instruct",
+    model="Qwen/Qwen3-0.6B",
     reward_funcs=[format_reward, correctness_reward],
-    args=GRPOConfig(output_dir="make-it-learn"),
     train_dataset=dataset,  # needs "prompt" and "answer" columns
+    peft_config=LoraConfig(r=16, task_type="CAUSAL_LM"),
+    args=GRPOConfig(
+        output_dir="make-it-learn",
+        num_generations=4,          # tries per task
+        max_completion_length=256,
+        fp16=True,                  # free Colab T4 has no bf16
+    ),
 )
 trainer.train()
 ```
 
-A full, tested notebook that runs on a single free-tier GPU is coming before the class.
+Not yet run end to end. A tested Colab notebook, a real reward curve, and before/after examples (including one failure) are coming before the class. Tonight's tasks are one-turn so they train fast; multi-step agents use the same reward math with tool calls inside each try.
 
 ## Further reading
 
