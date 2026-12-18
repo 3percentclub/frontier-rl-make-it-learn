@@ -10,6 +10,7 @@ The audience is builders who write Python but don't have a statistics or ML back
 | --- | --- |
 | [`slides/index.html`](slides/index.html) | 12-slide lecture deck. Open it in a browser and use the arrow keys. Print to PDF for a handout. |
 | [`examples/rewards.py`](examples/rewards.py) | The demo's reward functions (`format_reward`, `correctness_reward`) in TRL's reward-function format, plus a tiny `group_advantages` to show GRPO's core idea. |
+| [`examples/make_it_learn.ipynb`](examples/make_it_learn.ipynb) | The class notebook: score Qwen3-0.6B on held-out GSM8K questions (Date 1), train it with GRPO + LoRA, plot the reward curve, and score the same questions again (Date 50). [Open in Colab](https://colab.research.google.com/github/3percentclub/frontier-rl-make-it-learn/blob/main/examples/make_it_learn.ipynb), pick a T4 GPU, then Run all. |
 
 Run the reward example (no GPU or installs needed):
 
@@ -59,13 +60,14 @@ trainer = GRPOTrainer(
         output_dir="make-it-learn",
         num_generations=4,          # tries per task
         max_completion_length=256,
-        fp16=True,                  # free Colab T4 has no bf16
+        bf16=False,                 # TRL defaults bf16 on; the free T4 has no bf16
+        fp16=True,
     ),
 )
 trainer.train()
 ```
 
-Not yet run end to end. A tested Colab notebook, a real reward curve, and before/after examples (including one failure) are coming before the class. Tonight's tasks are one-turn so they train fast; multi-step agents use the same reward math with tool calls inside each try.
+The full, runnable version is the notebook above. It passes a CPU smoke test (`SMOKE_TEST=1`: 2 training steps, 4 questions); the full T4 run and its real reward curve still need to be recorded before class. Tonight's tasks are one-turn so they train fast; multi-step agents use the same reward math with tool calls inside each try.
 
 ## Further reading
 

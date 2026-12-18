@@ -227,10 +227,10 @@ trainer = GRPOTrainer(
     train_dataset=dataset,  <span class="c"># columns: prompt, answer</span>
     peft_config=LoraConfig(r=16, task_type=<span class="k">"CAUSAL_LM"</span>),
     args=GRPOConfig(output_dir=<span class="k">"make-it-learn"</span>, num_generations=4,
-                    max_completion_length=256, fp16=True),  <span class="c"># free T4</span>
+                    max_completion_length=256, bf16=False, fp16=True),  <span class="c"># free T4</span>
 )
 trainer.train()</pre>
-    <p class="muted">Date 1: ask 5 questions. Watch the reward curve climb. Date 50: same 5 questions. One-turn tasks tonight; agents use the same math.</p>
+    <p class="muted">Date 1: score 50 held-out questions. Watch the reward curve climb. Date 50: same questions. One-turn tasks tonight; agents use the same math. Notebook: <code>examples/make_it_learn.ipynb</code></p>
   </section>
 
   <section class="slide scene bg4" aria-label="Slide 10">
