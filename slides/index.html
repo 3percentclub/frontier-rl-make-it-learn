@@ -7,82 +7,100 @@
 <meta name="description" content="A plain-English lecture on reinforcement learning for language models: the RL loop, environments, GRPO, and reward design. 3 Percent Club Frontier track.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Raleway:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #faf6f0;
-    --ink: #2a0f24;
-    --berry: #c8185f;
-    --marigold: #f2a516;
-    --muted: #6e5a68;
+    --sand: #ffe9d5;
+    --ocean: #168ec4;
+    --sunset: #ff8a42;
+    --navy: #0b3a52;
+    --foam: #ffffff;
+    --muted: #46606d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--ink); }
-  body { font-family: "Instrument Sans", system-ui, sans-serif; color: var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  html, body { height: 100%; background: var(--navy); }
+  body { font-family: "Raleway", system-ui, sans-serif; font-weight: 500; color: var(--navy); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 
   .deck { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; container-type: inline-size; }
-  .slide { position: absolute; inset: 0; background: var(--paper); padding: 5cqw 6cqw; display: none; flex-direction: column; gap: 2.2cqw; }
+  .slide { position: absolute; inset: 0; background: url(img/flowers.png) no-repeat right 2.2cqw top 2cqw / 7cqw auto, var(--sand); padding: 5cqw 6cqw 6cqw; display: none; flex-direction: column; gap: 2cqw; }
+  .slide::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.3cqw; background: var(--ocean); }
   .slide.active { display: flex; }
+  .slide.scene { background-size: cover; background-position: center; }
+  .slide.scene::after { display: none; }
+  .bg1 { background-image: url(img/bg1.jpg); }
+  .bg2 { background-image: url(img/bg2.jpg); }
+  .bg4 { background-image: url(img/bg4.jpg); }
+  .bg6 { background-image: url(img/bg6.jpg); }
+  .bg10 { background-image: url(img/bg10.jpg); }
 
-  .kicker { font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 1.3cqw; letter-spacing: 0.12em; text-transform: uppercase; color: var(--berry); }
-  h1, h2 { font-family: "Space Grotesk", sans-serif; font-weight: 700; line-height: 1.05; text-wrap: balance; }
-  h1 { font-size: 6.4cqw; }
-  h2 { font-size: 3.8cqw; }
-  p, li { font-size: 1.85cqw; line-height: 1.45; text-wrap: pretty; }
+  .kicker { font-weight: 700; font-size: 1.3cqw; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ocean); filter: brightness(0.8); }
+  h1, h2, .big, .display { font-family: "Lilita One", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.08; letter-spacing: 0.01em; text-wrap: balance; color: var(--ocean); -webkit-text-stroke: 0.14cqw var(--foam); paint-order: stroke fill; text-shadow: 0.25cqw 0.25cqw 0 var(--navy); }
+  h1 { font-size: 8cqw; }
+  h2 { font-size: 3.3cqw; -webkit-text-stroke-width: 0.09cqw; text-shadow: 0.17cqw 0.17cqw 0 var(--navy); }
+  h1 em, h2 em, .big em, .display em { color: var(--sunset); font-weight: 400; }
+  p, li { font-size: 1.8cqw; line-height: 1.45; text-wrap: pretty; }
   ul { list-style: none; display: flex; flex-direction: column; gap: 1.1cqw; }
-  li { padding-left: 2cqw; position: relative; }
-  li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 0.8cqw; height: 0.25cqw; background: var(--berry); }
-  strong { font-weight: 600; }
-  em { font-style: normal; color: var(--berry); font-weight: 600; }
+  li { padding-left: 2.2cqw; position: relative; }
+  li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.9cqw; height: 0.9cqw; border-radius: 50%; background: var(--sunset); }
+  strong { font-weight: 700; }
+  em { font-style: normal; color: #c4511a; font-weight: 700; }
   .muted { color: var(--muted); }
   .grow { flex: 1; }
-  .footer { display: flex; justify-content: space-between; font-size: 1.15cqw; color: var(--muted); }
+  .narrow { max-width: 74cqw; }
+  .half { max-width: 52cqw; }
 
-  .title { background: var(--ink); color: var(--paper); justify-content: flex-end; }
-  .title .kicker { color: var(--marigold); }
-  .title p { color: #e9dfe6; max-width: 60cqw; }
+  .title { align-items: center; text-align: center; padding-top: 6cqw; gap: 0.6cqw; }
+  .title .display.sub { font-size: 3.6cqw; color: var(--sunset); }
+  .title .byline { font-weight: 700; font-size: 1.4cqw; color: var(--navy); }
+  .pill { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--foam); font-weight: 600; font-size: 1.55cqw; line-height: 1.35; padding: 0 2cqw; background: var(--sunset); border-radius: 1.4cqw; box-shadow: 0.25cqw 0.25cqw 0 var(--navy); }
+  .title .pill { left: 29.4%; width: 41.2%; top: 54.4%; height: 13.4%; }
+  .closing .pill { left: 31.3%; width: 37.4%; top: 54.8%; height: 8.9%; }
+  .closing { align-items: center; text-align: center; padding-top: 14cqw; }
+  .closing h1 { font-size: 9cqw; }
 
-  .cols { display: flex; gap: 2.5cqw; }
-  .card { flex: 1; border: 0.2cqw solid var(--ink); border-radius: 1cqw; padding: 2cqw; display: flex; flex-direction: column; gap: 0.8cqw; }
-  .card h3 { font-family: "Space Grotesk", sans-serif; font-size: 2.1cqw; }
-  .card .tag { font-size: 1.15cqw; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .card.hot { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .card.hot .tag { color: var(--marigold); }
+  .cols { display: flex; gap: 2.2cqw; }
+  .card { flex: 1; background: #fff6ec; border: 0.22cqw solid var(--ocean); border-radius: 1.4cqw; padding: 1.9cqw; display: flex; flex-direction: column; gap: 0.8cqw; }
+  .card h3 { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 2.2cqw; color: var(--ocean); text-transform: uppercase; }
+  .card .tag { align-self: flex-start; font-size: 1.1cqw; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--foam); background: var(--sunset); border-radius: 0.5cqw; padding: 0.3cqw 0.8cqw; }
+  .card.hot { background: var(--ocean); color: var(--foam); border-color: var(--ocean); }
+  .card.hot h3 { color: var(--foam); }
+  .card.hot .tag { background: var(--foam); color: var(--ocean); }
+  .card.hot em { color: var(--sand); }
 
   .loop { display: flex; align-items: stretch; gap: 1cqw; }
-  .step { flex: 1; border-radius: 1cqw; background: #f1e6dc; padding: 1.6cqw; display: flex; flex-direction: column; gap: 0.6cqw; }
-  .step b { font-family: "Space Grotesk", sans-serif; font-size: 3cqw; color: var(--berry); line-height: 1; }
+  .step { flex: 1; border-radius: 1.4cqw; background: #fff6ec; border: 0.22cqw solid var(--ocean); padding: 1.6cqw; display: flex; flex-direction: column; gap: 0.6cqw; }
+  .step b { font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 3.4cqw; color: var(--sunset); line-height: 1; -webkit-text-stroke: 0.1cqw var(--foam); paint-order: stroke fill; text-shadow: 0.18cqw 0.18cqw 0 var(--navy); }
   .step span { font-size: 1.6cqw; line-height: 1.35; }
-  .arrow { align-self: center; font-size: 2.4cqw; color: var(--muted); }
+  .arrow { align-self: center; font-size: 2.4cqw; color: var(--sunset); font-weight: 700; }
   .repeat { font-size: 1.6cqw; color: var(--muted); }
 
-  .bars { display: flex; align-items: flex-end; gap: 1.2cqw; height: 18cqw; position: relative; border-bottom: 0.2cqw solid var(--ink); padding: 0 1cqw; }
-  .bar { flex: 1; border-radius: 0.6cqw 0.6cqw 0 0; position: relative; }
-  .bar.up { background: var(--berry); }
-  .bar.down { background: #d9c9d3; }
-  .bar i { position: absolute; top: -2.4cqw; left: 0; right: 0; text-align: center; font-style: normal; font-size: 1.4cqw; font-weight: 600; }
-  .avg { position: absolute; left: 0; right: 0; border-top: 0.25cqw dashed var(--marigold); }
-  .avg span { position: absolute; right: 0; top: -2.3cqw; font-size: 1.3cqw; font-weight: 600; background: var(--paper); padding: 0 0.6cqw; }
+  .bars { display: flex; align-items: flex-end; gap: 1.2cqw; height: 18cqw; position: relative; border-bottom: 0.25cqw solid var(--navy); padding: 0 1cqw; }
+  .bar { flex: 1; border-radius: 0.8cqw 0.8cqw 0 0; position: relative; }
+  .bar.up { background: var(--ocean); }
+  .bar.down { background: #f6c39c; }
+  .bar i { position: absolute; top: -2.4cqw; left: 0; right: 0; text-align: center; font-style: normal; font-size: 1.4cqw; font-weight: 700; }
+  .avg { position: absolute; left: 0; right: 0; border-top: 0.3cqw dashed var(--sunset); }
+  .avg span { position: absolute; right: 0; top: -2.3cqw; font-size: 1.3cqw; font-weight: 700; background: var(--sand); padding: 0 0.6cqw; }
   .legend { display: flex; gap: 3cqw; font-size: 1.5cqw; }
-  .dot { display: inline-block; width: 1.2cqw; height: 1.2cqw; border-radius: 0.3cqw; vertical-align: -0.15cqw; margin-right: 0.6cqw; }
+  .dot { display: inline-block; width: 1.2cqw; height: 1.2cqw; border-radius: 50%; vertical-align: -0.15cqw; margin-right: 0.6cqw; }
 
-  .formula { font-family: "Space Grotesk", sans-serif; font-size: 3cqw; font-weight: 500; background: var(--ink); color: var(--paper); border-radius: 1cqw; padding: 2.2cqw 2.6cqw; }
-  .formula em { color: var(--marigold); }
+  .formula { font-family: "Lilita One", sans-serif; font-size: 2.9cqw; background: var(--ocean); color: var(--foam); border-radius: 1.4cqw; padding: 2.2cqw 2.6cqw; }
+  .formula em { color: #fdcc40; font-weight: 400; }
 
-  pre { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 1.45cqw; line-height: 1.5; background: var(--ink); color: var(--paper); border-radius: 1cqw; padding: 1.8cqw 2.2cqw; overflow: hidden; }
-  pre .c { color: #b9a6b3; }
-  pre .k { color: var(--marigold); }
+  pre { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 1.45cqw; line-height: 1.5; background: var(--navy); color: var(--sand); border-radius: 1.4cqw; padding: 1.8cqw 2.2cqw; overflow: hidden; }
+  pre .c { color: #8fd3e8; }
+  pre .k { color: var(--sunset); }
 
-  .big { font-family: "Space Grotesk", sans-serif; font-size: 4.6cqw; font-weight: 700; line-height: 1.1; text-wrap: balance; }
+  .big { font-size: 4.4cqw; }
 
-  .progress { position: absolute; left: 0; bottom: 0; height: 0.45cqw; background: var(--berry); transition: width 0.25s ease; z-index: 2; }
-  .hint { position: fixed; bottom: 12px; right: 16px; font-size: 12px; color: #b9a6b3; }
+  .progress { position: absolute; left: 0; bottom: 0; height: 0.45cqw; background: var(--sunset); transition: width 0.25s ease; z-index: 2; }
+  .hint { position: fixed; bottom: 12px; right: 16px; font-size: 12px; color: #8fb3c4; }
 
   @media print {
     @page { size: 13.333in 7.5in; margin: 0; }
     html, body { background: none; display: block; overflow: visible; height: auto; }
     .deck { width: 13.333in; aspect-ratio: auto; }
-    .slide { position: relative; display: flex !important; width: 13.333in; height: 7.5in; page-break-after: always; break-after: page; }
+    .slide { position: relative; display: flex !important; width: 13.333in; height: 7.5in; page-break-after: always; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .progress, .hint { display: none; }
   }
 </style>
@@ -90,15 +108,15 @@
 <body>
 <main class="deck" aria-label="Slide deck">
 
-  <section class="slide title active" aria-label="Slide 1">
-    <p class="kicker">Frontier track &middot; Reinforcement learning</p>
+  <section class="slide title scene bg1 active" aria-label="Slide 1">
+    <p class="display sub">Frontier track &middot; RL</p>
     <h1>Make it learn</h1>
-    <p>What <i>50 First Dates</i> teaches us about RL for language models.</p>
-    <div class="grow"></div>
-    <div class="footer" style="color:#b9a6b3"><span>Maria Ashby &middot; 3 Percent Club</span><span>Winter 2027</span></div>
+    <p class="byline">Maria Ashby &middot; 3 Percent Club &middot; Winter 2027</p>
+    <p class="pill"><span>What <i>50 First Dates</i> teaches us about RL for language models.</span></p>
   </section>
 
-  <section class="slide" aria-label="Slide 2">
+  <section class="slide scene bg2" aria-label="Slide 2">
+    <div class="narrow" style="display:flex;flex-direction:column;gap:2cqw">
     <p class="kicker">Where we are</p>
     <h2>You built the reaction. Then the caf&eacute;. <em>Tonight, Henry starts learning.</em></h2>
     <ul>
@@ -107,6 +125,7 @@
       <li><strong>Tonight:</strong> put the model in the loop so it improves every morning.</li>
     </ul>
     <div class="card hot"><span class="tag">By the end of tonight, you can</span><p>Explain how GRPO learns without worked examples.<br>Write a verifiable reward function in Python.<br>Run a small GRPO training job and check if it actually learned.</p></div>
+    </div>
   </section>
 
   <section class="slide" aria-label="Slide 3">
@@ -214,14 +233,16 @@ trainer.train()</pre>
     <p class="muted">Date 1: ask 5 questions. Watch the reward curve climb. Date 50: same 5 questions. One-turn tasks tonight; agents use the same math.</p>
   </section>
 
-  <section class="slide" aria-label="Slide 10">
+  <section class="slide scene bg4" aria-label="Slide 10">
+    <div class="narrow" style="display:flex;flex-direction:column;gap:2cqw">
     <p class="kicker">Warning</p>
     <p class="big">If the checker has a loophole, <em>Henry will find it.</em></p>
-    <ul>
+    <ul class="half">
       <li>If the checker only measures &ldquo;did she smile at breakfast,&rdquo; Henry repeats the same cheap waffle gag every morning and never builds a real relationship.</li>
       <li>A checker that rewards &ldquo;long, confident answers&rdquo; gets long, confident, wrong answers.</li>
       <li>Keep notes on anything weird tonight. That&rsquo;s next week: reward hacking.</li>
     </ul>
+    </div>
   </section>
 
   <section class="slide" aria-label="Slide 11">
@@ -234,16 +255,21 @@ trainer.train()</pre>
     </div>
   </section>
 
-  <section class="slide" aria-label="Slide 12">
+  <section class="slide scene bg6" aria-label="Slide 12">
     <p class="kicker">Before you leave</p>
     <h2>Did it really learn, or just memorize the breakfast gag?</h2>
-    <ul>
+    <ul class="half">
       <li><strong>Do:</strong> test your trained model on your hidden tasks (or use the backup checkpoint if Colab crashed).</li>
       <li><strong>Check:</strong> find one real improvement and one case of pleasing the checker.</li>
       <li><strong>Reflect:</strong> 3 sentences on what improved, what didn&rsquo;t, and what looked like cheating.</li>
     </ul>
     <div class="grow"></div>
-    <p class="muted"><strong>Go deeper:</strong> TRL GRPO Trainer docs &middot; DeepSeekMath (GRPO section) &middot; NeMo Gym &middot; NeMo RL &middot; Prime Intellect verifiers &middot; GLM-4.5, section 3.3</p>
+    <p class="muted half"><strong>Go deeper:</strong> TRL GRPO Trainer docs &middot; DeepSeekMath (GRPO section) &middot; NeMo Gym &middot; NeMo RL &middot; Prime Intellect verifiers &middot; GLM-4.5, section 3.3</p>
+  </section>
+
+  <section class="slide closing scene bg10" aria-label="Slide 13">
+    <h1>Mahalo</h1>
+    <p class="pill"><span>Next week: reward hacking</span></p>
   </section>
 
   <div class="progress" aria-hidden="true"></div>
