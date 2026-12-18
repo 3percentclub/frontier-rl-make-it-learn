@@ -93,64 +93,64 @@
   <section class="slide title active" aria-label="Slide 1">
     <p class="kicker">Frontier track &middot; Reinforcement learning</p>
     <h1>Make it learn</h1>
-    <p>RL for language models, done small. How a grader becomes a teacher, and how GRPO uses it to train a model.</p>
+    <p>What <i>50 First Dates</i> teaches us about RL for language models.</p>
     <div class="grow"></div>
     <div class="footer" style="color:#b9a6b3"><span>Maria Ashby &middot; 3 Percent Club</span><span>Winter 2027</span></div>
   </section>
 
   <section class="slide" aria-label="Slide 2">
     <p class="kicker">Where we are</p>
-    <h2>You built a grader. Then an environment. <em>Tonight, it becomes a teacher.</em></h2>
+    <h2>You built the reaction. Then the caf&eacute;. <em>Tonight, Henry starts learning.</em></h2>
     <ul>
-      <li><strong>Evals night:</strong> a grader that scores an answer and is hard to fool.</li>
-      <li><strong>Environment night:</strong> your agent's job as tasks + a way to run them + a checker.</li>
-      <li><strong>Tonight:</strong> if you can score it, you can train toward it.</li>
+      <li><strong>Evals night:</strong> the grader (how you know if the date actually went well).</li>
+      <li><strong>Environment night:</strong> the Hukilau Caf&eacute; (tasks + a way to act + a checker).</li>
+      <li><strong>Tonight:</strong> put the model in the loop so it improves every morning.</li>
     </ul>
-    <div class="card hot"><span class="tag">By 9 PM you can</span><p>Explain how GRPO picks which tries to reward.<br>Write a reward a model can&rsquo;t easily fool.<br>Run a small RL job and check whether it really learned.</p></div>
+    <div class="card hot"><span class="tag">By the end of tonight, you can</span><p>Explain how GRPO learns without worked examples.<br>Write a verifiable reward function in Python.<br>Run a small GRPO training job and check if it actually learned.</p></div>
   </section>
 
   <section class="slide" aria-label="Slide 3">
     <p class="kicker">Three ways a model learns</p>
-    <h2>Read the library. Copy the chef. Cook for a judge.</h2>
+    <h2>Read the book. Copy the script. Show up at the caf&eacute;.</h2>
     <div class="cols grow">
-      <div class="card"><span class="tag">Pretraining</span><h3>Read the library</h3><p>Predict the next word across a huge pile of text. Learns language, facts, patterns.</p></div>
-      <div class="card"><span class="tag">Fine-tuning (SFT)</span><h3>Copy the chef</h3><p>Study worked examples. &ldquo;Here is a good answer. Write like this.&rdquo;</p></div>
-      <div class="card hot"><span class="tag">Reinforcement learning</span><h3>Cook for a judge</h3><p>No answer key. Try, get scored, do more of what scored well.</p></div>
+      <div class="card"><span class="tag">Pretraining</span><h3>Read every dating book</h3><p>Predict the next word across a huge pile of text. Learns language, facts, and social patterns.</p></div>
+      <div class="card"><span class="tag">Fine-tuning (SFT)</span><h3>Copy a rom-com script</h3><p>Study worked examples. &ldquo;Here is a good date. Say these exact lines.&rdquo;</p></div>
+      <div class="card hot"><span class="tag">Reinforcement learning</span><h3>Show up every morning</h3><p>No script. Try something, see how she reacts, do more of what worked.</p></div>
     </div>
-    <p class="muted">RL is a big part of how recent models got better at multi-step reasoning, math, and code.</p>
+    <p class="muted">RL is how recent models got better at multi-step reasoning, math, and code.</p>
   </section>
 
   <section class="slide" aria-label="Slide 4">
     <p class="kicker">The RL loop</p>
-    <h2>The model is never told the right answer.</h2>
+    <h2><i>50 First Dates</i> is an RL loop.</h2>
     <div class="loop">
-      <div class="step"><b>1</b><span>Give the model a task</span></div>
+      <div class="step"><b>1</b><span><strong>6:00 AM reset.</strong> Give the model the exact same starting task.</span></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="step"><b>2</b><span>It makes several tries</span></div>
+      <div class="step"><b>2</b><span><strong>Try a few approaches.</strong> Walrus facts, fake flat tire, drop the keys.</span></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="step"><b>3</b><span>The checker scores each try</span></div>
+      <div class="step"><b>3</b><span><strong>See how it lands.</strong> The checker scores each try: a laugh, or chased off with a bat.</span></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="step"><b>4</b><span>Nudge toward the better tries</span></div>
+      <div class="step"><b>4</b><span><strong>Adjust tomorrow.</strong> Nudge the model toward the better mornings.</span></div>
     </div>
-    <p class="repeat">&#8635; Repeat thousands of times. It only learns which of <em>its own</em> tries scored better.</p>
+    <p class="repeat">Repeat thousands of times. The VHS tape Lucy watches every morning is a <em>system prompt</em>. Henry learning across resets is <em>RL</em>.</p>
   </section>
 
   <section class="slide" aria-label="Slide 5">
     <p class="kicker">What an environment is</p>
-    <h2>A classroom for a model: four parts.</h2>
+    <h2>The Hukilau Caf&eacute; at 8:00 AM: four parts.</h2>
     <div class="cols grow">
-      <div class="card"><span class="tag">Tasks</span><p>A list of jobs. &ldquo;Book the cheapest flight that follows these rules.&rdquo;</p></div>
-      <div class="card"><span class="tag">Harness</span><p>The code that lets the model act: tools, files, a browser.</p></div>
+      <div class="card"><span class="tag">Tasks</span><p>The goal. &ldquo;Win her over at breakfast&rdquo; or &ldquo;Book the cheapest flight.&rdquo;</p></div>
+      <div class="card"><span class="tag">Harness</span><p>What the model can interact with: waffles, tools, files, a browser.</p></div>
       <div class="card hot"><span class="tag">Checker</span><p>Scores what actually happened. This is your reward.</p></div>
-      <div class="card"><span class="tag">State</span><p>What changed during the task: the cart, the file, the row.</p></div>
+      <div class="card"><span class="tag">State</span><p>What changed during the morning: the table, the cart, the file, the row.</p></div>
     </div>
     <p class="muted">Open-source examples: NeMo Gym, Prime Intellect verifiers. Labs train agents in sandboxes like these.</p>
   </section>
 
   <section class="slide" aria-label="Slide 6">
     <p class="kicker">GRPO in plain English</p>
-    <h2>Make a group of tries. Compare each one to the group&rsquo;s average.</h2>
-    <div class="bars" role="img" aria-label="Eight tries with scores 3, 1, 0, 3, 2, 0, 3, 1. Average 1.6. Tries above average are highlighted.">
+    <h2>Compare 8 mornings. Do more of what beat the group&rsquo;s average.</h2>
+    <div class="bars" role="img" aria-label="Eight mornings with scores 3, 1, 0, 3, 2, 0, 3, 1. Average 1.6. Mornings above average are highlighted.">
       <div class="avg" style="bottom: 53%"><span>group average 1.6</span></div>
       <div class="bar up" style="height:100%"><i>3</i></div>
       <div class="bar down" style="height:33%"><i>1</i></div>
@@ -162,8 +162,8 @@
       <div class="bar down" style="height:33%"><i>1</i></div>
     </div>
     <div class="legend">
-      <span><span class="dot" style="background:var(--berry)"></span>Above average: do more of that</span>
-      <span><span class="dot" style="background:#d9c9d3"></span>Below average: do less of that</span>
+      <span><span class="dot" style="background:var(--berry)"></span>Above average: ended in a laugh. Do more of that.</span>
+      <span><span class="dot" style="background:#d9c9d3"></span>Below average: chased off. Do less of that.</span>
     </div>
     <p class="muted">GRPO = Group Relative Policy Optimization (from the DeepSeekMath paper). No separate &ldquo;critic&rdquo; model to train, so it&rsquo;s simpler and cheaper.</p>
   </section>
@@ -171,13 +171,12 @@
   <section class="slide" aria-label="Slide 7">
     <p class="kicker">The one formula</p>
     <h2>That&rsquo;s the whole trick.</h2>
-    <div class="formula">advantage = (<em>this score</em> &minus; group average) &divide; group spread</div>
+    <div class="formula">advantage = (<em>this morning</em> &minus; average morning) &divide; spread</div>
     <ul>
-      <li><strong>Positive advantage:</strong> make this try more likely next time.</li>
+      <li><strong>Positive advantage:</strong> make this approach more likely tomorrow.</li>
       <li><strong>Negative advantage:</strong> make it less likely.</li>
-      <li><strong>Why divide by spread?</strong> So a task with scores of 0 or 10 counts as much as one with 0 or 1. Some newer variants (Dr. GRPO) skip this step.</li>
-      <li><strong>Everyone scored the same?</strong> Advantage is zero and nothing is learned. Tasks must be neither too easy nor too hard.</li>
-      <li><strong>The &ldquo;KL leash&rdquo;</strong> keeps the model close to where it started. It&rsquo;s optional, and TRL turns it off by default.</li>
+      <li><strong>Every morning went exactly the same?</strong> Advantage is zero and Henry learns nothing. Tasks can&rsquo;t be too easy or too hard.</li>
+      <li><strong>The &ldquo;KL leash&rdquo;</strong> stops Henry from drifting so far from his normal personality that he becomes a weirdo. Optional, and TRL turns it off by default.</li>
     </ul>
   </section>
 
@@ -185,8 +184,8 @@
     <p class="kicker">Rewards</p>
     <h2>Checkable beats fuzzy. Mix them.</h2>
     <div class="cols">
-      <div class="card"><span class="tag">Checkable (verifiable)</span><p>Right number, valid JSON, tests pass. Cheap and hard to fool.</p></div>
-      <div class="card"><span class="tag">Judge</span><p>Another model scores it. Flexible, but easier to fool.</p></div>
+      <div class="card"><span class="tag">Checkable (verifiable)</span><p>&ldquo;Did she agree to meet tomorrow?&rdquo; Right number, valid JSON, tests pass. Cheap and hard to fool.</p></div>
+      <div class="card"><span class="tag">Judge</span><p>&ldquo;Did her dad think you were charming?&rdquo; Another model scores it. Flexible, but easier to fool.</p></div>
     </div>
 <pre><span class="k">def</span> format_reward(completions, **kwargs):
     <span class="c"># +1 if the reply has &lt;answer&gt;&lt;/answer&gt; tags</span>
@@ -200,10 +199,9 @@
 
   <section class="slide" aria-label="Slide 9">
     <p class="kicker">Live demo</p>
-    <h2>A small model learns grade-school math.</h2>
+    <h2>From Oahu to grade-school math.</h2>
 <pre><span class="k">from</span> peft <span class="k">import</span> LoraConfig
 <span class="k">from</span> trl <span class="k">import</span> GRPOConfig, GRPOTrainer
-
 trainer = GRPOTrainer(
     model=<span class="k">"Qwen/Qwen3-0.6B"</span>,
     reward_funcs=[format_reward, correctness_reward],
@@ -213,37 +211,36 @@ trainer = GRPOTrainer(
                     max_completion_length=256, fp16=True),  <span class="c"># free T4</span>
 )
 trainer.train()</pre>
-    <p class="muted">One-turn tasks tonight so it trains fast. Agents use the same reward math, with tool calls in step 2.</p>
+    <p class="muted">Date 1: ask 5 questions. Watch the reward curve climb. Date 50: same 5 questions. One-turn tasks tonight; agents use the same math.</p>
   </section>
 
   <section class="slide" aria-label="Slide 10">
     <p class="kicker">Warning</p>
-    <p class="big">If the checker has a loophole, <em>the model will find it.</em></p>
+    <p class="big">If the checker has a loophole, <em>Henry will find it.</em></p>
     <ul>
+      <li>If the checker only measures &ldquo;did she smile at breakfast,&rdquo; Henry repeats the same cheap waffle gag every morning and never builds a real relationship.</li>
       <li>A checker that rewards &ldquo;long, confident answers&rdquo; gets long, confident, wrong answers.</li>
-      <li>A checker that looks for the word &ldquo;done&rdquo; gets &ldquo;done&rdquo; and no work.</li>
       <li>Keep notes on anything weird tonight. That&rsquo;s next week: reward hacking.</li>
     </ul>
   </section>
 
   <section class="slide" aria-label="Slide 11">
     <p class="kicker">Build time</p>
-    <h2>Pick your level.</h2>
+    <h2>Run your own <i>50 First Dates</i>.</h2>
     <div class="cols grow">
-      <div class="card"><span class="tag">Level A &middot; everyone</span><h3>Run it</h3><p>Run the demo end to end. Save the reward curve and 3 before/after examples.</p></div>
-      <div class="card hot"><span class="tag">Level B &middot; most teams</span><h3>Your environment</h3><p>Turn your environment&rsquo;s checker into a one-turn reward. Keep 20% of tasks hidden.</p></div>
-      <div class="card"><span class="tag">Level C &middot; stretch</span><h3>Small vs. big</h3><p>Base small vs. trained small vs. bigger untrained. Can small + RL win on your task?</p></div>
+      <div class="card"><span class="tag">Level A &middot; everyone</span><h3>Run it</h3><p>Run the demo end to end on free Colab. Save the reward curve and 3 Date 1 vs. Date 50 examples.</p></div>
+      <div class="card hot"><span class="tag">Level B &middot; most teams</span><h3>Your caf&eacute;</h3><p>Plug a one-turn slice of your environment&rsquo;s checker in as the reward. Keep 20% of tasks hidden.</p></div>
+      <div class="card"><span class="tag">Level C &middot; stretch</span><h3>Experience vs. talent</h3><p>Small model after 50 dates vs. a bigger untrained model on Date 1. Can small + RL win?</p></div>
     </div>
   </section>
 
   <section class="slide" aria-label="Slide 12">
     <p class="kicker">Before you leave</p>
-    <h2>Did it really learn, or just learn to please the checker?</h2>
+    <h2>Did it really learn, or just memorize the breakfast gag?</h2>
     <ul>
-      <li><strong>Do:</strong> run your trained model on your hidden tasks.</li>
+      <li><strong>Do:</strong> test your trained model on your hidden tasks (or use the backup checkpoint if Colab crashed).</li>
       <li><strong>Check:</strong> find one real improvement and one case of pleasing the checker.</li>
       <li><strong>Reflect:</strong> 3 sentences on what improved, what didn&rsquo;t, and what looked like cheating.</li>
-      <li><strong>Run crashed?</strong> Use the class&rsquo;s saved model and do the same check. A failed run is still a result.</li>
     </ul>
     <div class="grow"></div>
     <p class="muted"><strong>Go deeper:</strong> TRL GRPO Trainer docs &middot; DeepSeekMath (GRPO section) &middot; NeMo Gym &middot; NeMo RL &middot; Prime Intellect verifiers &middot; GLM-4.5, section 3.3</p>
